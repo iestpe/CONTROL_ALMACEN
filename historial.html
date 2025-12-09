@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Historial de Retiros</title>
+
+<style>
+body{
+ background:#f9fafb;
+ font-family:Arial;
+}
+h2{text-align:center;color:#1e3a8a}
+table{
+ width:100%;
+ border-collapse:collapse;
+ background:white;
+}
+th,td{
+ border:1px solid #bbb;
+ padding:6px;
+}
+th{
+ background:#2563eb;
+ color:white;
+}
+</style>
+</head>
+
+<body>
+
+<h2>HISTORIAL DE RETIROS DEL ALMACÉN</h2>
+
+<table>
+<tr>
+<th>FECHA</th>
+<th>PERSONA</th>
+<th>ARTÍCULOS RETIRADOS</th>
+</tr>
+<tbody id="tb"></tbody>
+</table>
+
+<script>
+
+let h=JSON.parse(localStorage.getItem("historial")) || [];
+
+h.sort((a,b)=> new Date(b.fecha) - new Date(a.fecha));
+
+let t=document.getElementById("tb");
+
+h.forEach(x=>{
+ t.innerHTML+=`
+ <tr>
+ <td>${x.fecha}</td>
+ <td>${x.persona}</td>
+ <td>${x.items.join("<br>")}</td>
+ </tr>
+ `;
+});
+
+</script>
+
+</body>
+</html>

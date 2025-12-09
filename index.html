@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Login Control Almacén</title>
+
+<style>
+body{
+    background:#eef2f7;
+    font-family:Arial;
+}
+.login{
+    width:320px;
+    margin:130px auto;
+    background:white;
+    padding:25px;
+    text-align:center;
+    box-shadow:0 0 10px #bbb;
+    border-radius:10px;
+}
+input{
+    width:90%;
+    padding:10px;
+    margin:8px;
+}
+button{
+    padding:10px 25px;
+    background:#2563eb;
+    color:white;
+    border:none;
+    border-radius:6px;
+    cursor:pointer;
+}
+button:hover{
+    background:#1d4ed8;
+}
+</style>
+</head>
+
+<body>
+
+<div class="login">
+<h2>CONTROL DE ALMACÉN</h2>
+
+<input id="u" placeholder="Usuario">
+<input id="p" type="password" placeholder="Contraseña">
+
+<button onclick="login()">INGRESAR</button>
+</div>
+
+<script>
+
+let intentos=0;
+
+const usuarios=[
+ {u:"erika",p:"452449700"},
+ {u:"amalia",p:"452418700"},
+  {u:"carlos",p:"1234"}
+];
+
+function login(){
+ let user=u.value.toLowerCase();
+ let pass=p.value;
+
+ let ok=usuarios.find(x=>x.u===user && x.p===pass);
+
+ if(ok){
+    window.location="almacen.html";
+ }else{
+    intentos++;
+    alert("❌ USUARIO INCORRECTO");
+
+    if(intentos>=3){
+        alert("⛔ SISTEMA BLOQUEADO");
+        window.close();
+    }
+ }
+}
+</script>
+
+</body>
+</html>

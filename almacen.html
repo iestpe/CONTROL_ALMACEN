@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Almacén Comunicaciones</title>
+
+<style>
+body{
+  background:#f9fafb;
+  font-family:Arial;
+}
+h1{
+  color:#1e3a8a;
+  text-align:center;
+}
+.box{
+  background:white;
+  padding:15px;
+  margin-bottom:15px;
+  box-shadow:0 0 8px #ccc;
+  border-radius:8px;
+}
+input,select,button{
+  padding:6px;
+  margin:4px;
+}
+button{
+  background:#16a34a;
+  color:white;
+  border:none;
+  border-radius:4px;
+  cursor:pointer;
+}
+button:hover{background:#15803d;}
+table{
+  width:100%;
+  border-collapse:collapse;
+}
+th,td{
+  border:1px solid #bbb;
+  padding:5px;
+  text-align:center;
+}
+th{
+  background:#2563eb;
+  color:white;
+}
+</style>
+</head>
+
+<body>
+
+<h1>ALMACÉN DE COMUNICACIONES DEL BATALLÓN DE COMUNICACIONES Nº 112 – II DE</h1>
+
+<div class="box">
+<h3>Buscar Personal por DNI</h3>
+<input id="dni">
+<button onclick="buscar()">Buscar</button>
+<p id="res"></p>
+</div>
+
+<div class="box">
+<h3>Inventario</h3>
+
+<table>
+<tr>
+<th>✔</th>
+<th>CÓD</th>
+<th>ARTÍCULO</th>
+<th>STOCK</th>
+<th>CONDICIÓN</th>
+<th>CANTIDAD</th>
+</tr>
+<tbody id="tabla"></tbody>
+</table>
+
+<br>
+<button onclick="retirar()">📄 GENERAR ACTA</button>
+<button onclick="guardar()">💾 GUARDAR STOCK</button>
+<button onclick="verHistorial()">🗂 VER HISTORIAL</button>
+
+</div>
+
+<div class="box">
+<h3>Agregar / Actualizar Artículo</h3>
+
+Código:
+<input id="cod">
+Nombre:
+<input id="nom" size="40">
+Cantidad:
+<input id="cant" type="number">
+Condición:
+<select id="cond">
+<option>OPERATIVO</option>
+<option>INOPERATIVO</option>
+</select>
+
+<button onclick="agregar()">GUARDAR ARTÍCULO</button>
+</div>
+
+<script>
+
+// ------------------ PERSONAL ------------------
+const personal=[
+{dni:"76405380",n:"ACOSTA RIOJAS CIELO"},
+{dni:"75880929",n:"AGUILAR MOLLO BRAYAN"},
+{dni:"71838791",n:"CAQUI LOPEZ LANDER"},
+{dni:"75821019",n:"CAYAO LEON ALMENDRA"},
+{dni:"60303069",n:"CHUA TAPARA EMERSON"},
+{dni:"74766524",n:"COELLO SEMBRERA FELIX"},
+{dni:"72771803",n:"COLLAZOS HUAMAN LISETH"},
+{dni:"81746966",n:"DE LA CRUZ ARTICA BRAYAN"},
+{dni:"63207056",n:"DEL AGUILA HERNANDEZ MARIA"},
+{dni:"73636227",n:"ESCARCENA ESCOBAR JHUNIOR"},
+{dni:"74942047",n:"EVARISTO PAUCAR BEATRIZ"},
+{dni:"71866502",n:"FERNANDEZ DIAS JENIFER"},
+{dni:"76799688",n:"GONZALES RIPAS AKEMY"},
+{dni:"74349365",n:"LLAVE QUISPE LIZ"},
+{dni:"74838963",n:"LUCANO BELTRAN GIOVANNY"},
+{dni:"73990002",n:"MAMANI LOPEZ KATERIN"},
+{dni:"78105198",n:"MARIN CAMPOS HENRY"},
+];
+
+// ---------------- INVENTARIO BASE ----------------
+const base=[
+{c:1,n:"TELÉFONO CAMPAÑA",s:48,d:"OPERATIVO"},
+{c:2,n:"RADIO TRANSMISOR RECEPTOR UHF",s:8,d:"OPERATIVO"},
+{c:3,n:"CENTRO COMUNICACIONES SHELTER",s:4,d:"OPERATIVO"},
+{c:4,n:"RADIO MANPACK PRC-710MBN",s:3,d:"OPERATIVO"},
+{c:5,n:"TERMINAL TÁCTICO",s:10,d:"OPERATIVO"},
+{c:6,n:"RADIO HF",s:12,d:"OPERATIVO"},
+];
+
+// ------------ RECUPERAR STOCK GUARDADO -------------
+let inventario = JSON.parse(localStorage.getItem("inventario")) || base;
+
+// ---------------- HISTORIAL -----------------------
+let historial = JSON.parse(localStorage.getItem("historial")) || [];
+
+// ---------------- TABLA ---------------------------
+const tabla=document.getElementById("tabla");
+
+function cargar(){
+  tabla.innerHTML="";
+  inventario.forEach((x,i)=>{
+    tabla.innerHTML+=`
+    <tr>
+    <td><input type="checkbox" id="c${i}"></td>
+    <td>${x.c}</td>
+    <td>${x.n}</td>
+    <td id="s${i}">${x.s}</td>
+    <td>${x.d}</td>
+    <td><input id="q${i}" type="number" min="0"></td>
+    </tr>
+    `;
+  });
+}
+cargar();
+
+// ---------------- BUSCAR DNI ----------------------
+let personaSel="";
+
+function buscar(){
+ let p=personal.find(x=>x.dni===dni.value);
+
+ if(p){
+   personaSel = p.n + " - DNI " + p.dni;
+   res.innerText="✅ "+personaSel;
+ }else{
+   res.innerText="❌ DNI NO REGISTRADO";
+ }
+}
+
+// ---------------- RETIRAR -------------------------
+function retirar(){
+
+ if(!personaSel){
+   alert("Seleccione una persona");
+   return;
+ }
+
+ let fecha = new Date().toLocaleString();
+ let items=[];
+ let texto="ACTA DE RETIRO\n\n"+personaSel+"\nFecha: "+fecha+"\n\nARTÍCULOS:\n";
+
+ inventario.forEach((x,i)=>{
+  let ck=document.getElementById("c"+i);
+  let q=Number(document.getElementById("q"+i).value||0);
+
+  if(ck.checked){
+
+    if(q<=0 || q>x.s){
+      alert("Cantidad inválida en "+x.n);
+      return;
+    }
+    x.s -= q;
+    texto += `- ${x.n} : ${q}\n`;
+    items.push(`${x.n} (${q})`);
+  }
+ });
+
+ if(items.length===0){
+  alert("No seleccionó artículos");
+  return;
+ }
+
+ historial.push({
+   fecha,
+   persona: personaSel,
+   items
+ });
+
+ guardar();
+ localStorage.setItem("historial",JSON.stringify(historial));
+
+ descargar(texto);
+ cargar();
+}
+
+// ---------------- AGREGAR ------------------------
+function agregar(){
+
+ let c=Number(cod.value);
+ let n=nom.value;
+ let s=Number(cant.value);
+ let d=cond.value;
+
+ if(!c || !s){
+  alert("Complete código y cantidad");
+  return;
+ }
+
+ let art=inventario.find(x=>x.c===c);
+
+ if(art){
+   art.s += s;
+ }else{
+   if(!n){ alert("Ingrese nombre del nuevo artículo"); return; }
+   inventario.push({c,n,s,d});
+ }
+
+ guardar();
+ cargar();
+
+ cod.value="";
+ nom.value="";
+ cant.value="";
+}
+
+// ---------------- GUARDAR -------------------------
+function guardar(){
+ localStorage.setItem("inventario",JSON.stringify(inventario));
+ alert("✅ STOCK GUARDADO");
+}
+
+// ---------------- WORD ----------------------------
+function descargar(t){
+ let b=new Blob([t],{type:"application/msword"});
+ let a=document.createElement("a");
+ a.href=URL.createObjectURL(b);
+ a.download="ACTA_RETIRO_ALMACEN.doc";
+ a.click();
+}
+
+// ---------------- HISTORIAL -----------------------
+function verHistorial(){
+ window.open("historial.html","_blank");
+}
+</script>
+
+</body>
+</html>
